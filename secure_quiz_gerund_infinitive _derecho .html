@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es" oncontextmenu="return false" oncopy="return false" oncut="return false" onpaste="return false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Secure Gerunds & Infinitives Quiz · Offline</title>
+  <style>
+    :root{
+      --bg1:#0ea5e9; /* sky-500 */
+      --bg2:#8b5cf6; /* violet-500 */
+      --bg3:#22c55e; /* green-500 */
+      --card:#0b1020;
+      --text:#eef2ff;
+      --muted:#cbd5e1;
+      --accent:#f59e0b;
+      --danger:#ef4444;
+      --ok:#22c55e;
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; -ms-user-select:none; -webkit-touch-callout:none; touch-action:manipulation;}
+    html,body{height:100%;margin:0;}
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      font-size:13px; /* solicitado */
+      color:var(--text);
+      overflow:hidden; overscroll-behavior:none; touch-action:manipulation;
+      user-select:none;
+      background: radial-gradient(1000px 700px at 10% 0%, var(--bg1), transparent),
+                  radial-gradient(900px 600px at 90% 100%, var(--bg2), transparent),
+                  radial-gradient(700px 500px at 50% 50%, var(--bg3), transparent), #0b0f19;
+      animation: moveBg 18s ease-in-out infinite alternate;
+    }
+    @keyframes moveBg{to{background-position: 20% 10%, 80% 90%, 60% 55%;}}
+    .wrap{position:relative; height:100%; display:grid; place-items:center; padding:20px;}
+    .card{
+      width:min(950px, 95vw);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      backdrop-filter: blur(8px);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25)}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);}
+    .progress{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#f97316,#ef4444);transition:width .3s;}
+    .timer{font-variant-numeric:tabular-nums; letter-spacing:.5px;}
+    .cipill { display:inline-flex; align-items:center; gap:10px; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,.08); }
+
+    .main{padding:18px; display:grid; grid-template-columns: 1fr; gap:14px;}
+    .title{font-size:18px; font-weight:700;}
+    .qtext{font-size:16px; font-weight:600;}
+
+    .options{display:grid; gap:10px;}
+    .option-btn{
+      text-align:left; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.15);
+      background:rgba(255,255,255,.04); cursor:pointer; transition:transform .06s ease, background .2s;
+    }
+    .option-btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.08)}
+    .option-btn[disabled]{opacity:.7; cursor:not-allowed}
+    .option-btn.correct{outline:2px solid var(--ok); background:rgba(34,197,94,.18)}
+    .option-btn.wrong{outline:2px solid var(--danger); background:rgba(239,68,68,.18)}
+
+    .tokens, .dropzone{display:flex; flex-wrap:wrap; gap:8px;}
+    .token{padding:8px 10px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.15); border-radius:10px; cursor:pointer; transition:transform .06s}
+    .token:hover{transform:translateY(-1px)}
+    .dropzone{min-height:44px; padding:10px; border-radius:12px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.18)}
+    .dropzone.correct{outline:2px solid var(--ok); background:rgba(34,197,94,.18)}
+    .dropzone.wrong{outline:2px solid var(--danger); background:rgba(239,68,68,.18)}
+
+    .actions{display:flex; gap:8px; justify-content:space-between; align-items:center; margin-top:8px}
+    .btn{padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,#f59e0b,#f97316); color:#1f2937; font-weight:700}
+    .btn.danger{background:rgba(239,68,68,.25); border-color:rgba(239,68,68,.6)}
+
+    .start{
+      display:grid; gap:14px; padding:24px; text-align:center; justify-items:center;
+    }
+    .start h1{margin:0; font-size:28px}
+    .hint{color:var(--muted)}
+
+    .footer{padding:12px 16px; border-top:1px solid rgba(255,255,255,.12); display:flex; gap:10px; align-items:center; justify-content:space-between; background:rgba(0,0,0,.25)}
+
+    .overlay{position:fixed; inset:0; backdrop-filter: blur(4px); background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; z-index:1000;}
+    .overlay.show{display:flex}
+    .overlay .panel{max-width:700px; margin:0 16px; background:#111827; color:#e5e7eb; padding:22px; border-radius:16px; border:1px solid rgba(255,255,255,.15); box-shadow:var(--shadow)}
+
+    .watermark{position:fixed; inset:0; pointer-events:none; opacity:.07; z-index:0; background-image: repeating-linear-gradient(45deg, transparent 0, transparent 40px, rgba(255,255,255,.25) 40px, rgba(255,255,255,.25) 80px);}
+
+    .cheats{font-size:12px; color:#eab308}
+
+    .sheet{padding:18px; display:none}
+    .sheet.show{display:block}
+    .grid{display:grid; gap:8px}
+    .row{display:flex; gap:8px; align-items:center}
+    .kbd{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.18); border-radius:6px; padding:2px 6px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace}
+  </style>
+</head>
+<body>
+  <div class="watermark" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="header">
+        <div class="pill"><strong>Gerunds & Infinitives · Secure Mode</strong></div>
+        <div class="pill"><span id="progressText">0 / 25</span><div class="progress" style="width:160px"><div class="bar" id="bar"></div></div></div>
+        <div class="cipill" id="ci">✔ Correctas: <b id="correctCount">0</b> · ✖ Incorrectas: <b id="incorrectCount">0</b></div>
+        <div class="pill timer" id="timer">04:00</div>
+      </div>
+
+      <div class="start" id="start">
+        <h1>Quiz Offline</h1>
+        <p class="hint">Incluye 25 preguntas al azar de un banco de 50 (opción múltiple y organizar). Tiempo: 4 minutos por pregunta.</p>
+        <button class="btn primary" id="btnStart">Start</button>
+        <details class="sheet" style="display:block">
+          <summary style="cursor:pointer">Ver reglas (resumen)</summary>
+          <div class="grid" style="margin-top:8px">
+            <div>• <b>Gerund</b> (verb+ing) después de preposiciones, phrasal verbs y ciertos verbos (enjoy, avoid, suggest, finish, keep, mind...).</div>
+            <div>• Expresiones: <i>It’s no use</i>, <i>can’t help</i>, <i>be worth</i>, <i>have trouble</i> + <b>ing</b>.</div>
+            <div>• <b>Infinitive</b> (to+verb) con verbos de decisión/deseo (want, plan, decide, hope, need...), tras adjetivos (easy, important, ready...), propósito: <i>to + verb</i>, tras ciertas palabras (<i>plan, chance, way, time...</i>) y palabras interrogativas (what/how/where + to).</div>
+          </div>
+        </details>
+      </div>
+
+      <div class="main" id="main" style="display:none">
+        <div class="title"><span id="qtype"></span></div>
+        <div class="qtext" id="qtext"></div>
+        <div id="mc" style="display:none" class="options"></div>
+        <div id="order" style="display:none">
+          <div class="dropzone" id="drop"></div>
+          <div class="tokens" id="tokens"></div>
+        </div>
+        <div class="actions">
+          <div class="cheats" id="cheats"></div>
+          <div style="display:flex; gap:8px">
+            <button class="btn" id="btnReset" title="Limpiar respuesta">Reset</button>
+            <button class="btn" id="btnCheck" title="Verificar" style="display:none">Verificar</button>
+            <button class="btn primary" id="btnNext" disabled>Siguiente</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div>Eventos seguridad: <span id="secEvents">0</span></div>
+        <div>Puntaje: <span id="score">0</span> / <span id="totalSpan">25</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <h3 style="margin-top:0">Atención</h3>
+      <p>Se ha detectado pérdida de foco, intento de impresión o uso de atajos no permitidos. La actividad se ha pausado temporalmente.</p>
+      <ul>
+        <li>Evite <span class="kbd">Alt/Tab</span>, <span class="kbd">Ctrl+P</span>, <span class="kbd">F12</span>, <span class="kbd">Ctrl+Shift+I</span>.</li>
+        <li>No se permite copiar/pegar ni menú contextual.</li>
+      </ul>
+      <button class="btn primary" id="btnResume">Reanudar</button>
+    </div>
+  </div>
+
+  <script>
+  // =====================
+  //  Seguridad principal
+  // =====================
+  const overlay = document.getElementById('overlay');
+  const btnResume = document.getElementById('btnResume');
+  const secEventsEl = document.getElementById('secEvents');
+  let secEvents = 0;
+  function registerSecurityEvent(reason){
+    secEvents++; secEventsEl.textContent = secEvents;
+    console.warn('Security event:', reason);
+    pauseTimer();
+    overlay.classList.add('show');
+  }
+  btnResume.onclick = ()=>{ overlay.classList.remove('show'); resumeTimer(); };
+
+  // Bloqueo de teclas comunes
+  window.addEventListener('keydown', (e)=>{
+    const k = e.key.toLowerCase();
+    if (e.ctrlKey && ['u','s','p','c','x','v'].includes(k)) { e.preventDefault(); registerSecurityEvent('Ctrl+'+k); }
+    if (e.ctrlKey && e.shiftKey && ['i','c','j'].includes(k)) { e.preventDefault(); registerSecurityEvent('DevTools'); }
+    if (['f12','printscreen'].includes(k)) { e.preventDefault(); registerSecurityEvent(k); }
+  }, true);
+  // Bloqueo copy/cut/paste adicional
+  ['copy','cut','paste'].forEach(ev=>document.addEventListener(ev,(e)=>{e.preventDefault(); registerSecurityEvent(ev);}, true));
+  // Visibilidad y foco
+  document.addEventListener('visibilitychange', ()=>{ if (document.hidden) registerSecurityEvent('visibility'); });
+  window.addEventListener('blur', ()=> registerSecurityEvent('blur'));
+  // Impresión
+  window.addEventListener('beforeprint', (e)=>{ e.preventDefault(); registerSecurityEvent('print'); });
+  // ——— Seguridad móvil adicional ———
+  document.addEventListener('contextmenu', (e)=>{ e.preventDefault(); }, true);
+  window.addEventListener('pagehide', ()=> registerSecurityEvent('pagehide'));
+  window.addEventListener('orientationchange', ()=> registerSecurityEvent('orientation'));
+  // Gestos (Safari iOS)
+  window.addEventListener('gesturestart', (e)=>{ e.preventDefault(); registerSecurityEvent('gesture'); }, {passive:false});
+  // Multitouch sospechoso (3+ dedos)
+  document.addEventListener('touchstart', (e)=>{ if(e.touches && e.touches.length>2){ e.preventDefault(); registerSecurityEvent('multitouch'); } }, {passive:false});
+
+  // =====================
+  //   Lógica del examen
+  // =====================
+  let TOTAL = 25; let SET = [];
+  const TIME_PER_Q = 240; // 4 minutos
+  let idx = 0, score = 0, current = null, lock = false; let correctCount = 0, incorrectCount = 0;
+  let timeLeft = TIME_PER_Q, tInt = null;
+
+  const start = document.getElementById('start');
+  const btnStart = document.getElementById('btnStart');
+  const main = document.getElementById('main');
+  const qtype = document.getElementById('qtype');
+  const qtext = document.getElementById('qtext');
+  const mc = document.getElementById('mc');
+  const order = document.getElementById('order');
+  const drop = document.getElementById('drop');
+  const tokens = document.getElementById('tokens');
+  const btnNext = document.getElementById('btnNext');
+  const btnReset = document.getElementById('btnReset');
+  const btnCheck = document.getElementById('btnCheck');
+  const scoreEl = document.getElementById('score');
+  const progressText = document.getElementById('progressText');
+  const bar = document.getElementById('bar');
+  const timer = document.getElementById('timer');
+  const cheats = document.getElementById('cheats');
+  const correctEl = document.getElementById('correctCount');
+  const incorrectEl = document.getElementById('incorrectCount');
+  const totalSpan = document.getElementById('totalSpan');
+
+  function toMMSS(s){const m=Math.floor(s/60).toString().padStart(2,'0'); const ss=(s%60).toString().padStart(2,'0'); return `${m}:${ss}`}
+  function startTimer(){ timeLeft = TIME_PER_Q; timer.textContent = toMMSS(timeLeft); tInt = setInterval(()=>{ timeLeft--; timer.textContent = toMMSS(timeLeft); if (timeLeft<=0){ clearInterval(tInt); autoLock(); } }, 1000); }
+  function pauseTimer(){ if(tInt) clearInterval(tInt); }
+  function resumeTimer(){ if(!lock) startTimer(); }
+  function autoLock(){ lock = true; btnNext.disabled = false; cheats.textContent = 'Tiempo agotado: avanza a la siguiente pregunta.'; }
+
+  // Banco de preguntas (A2-)
+  // Tipo MC: {type:'mc', text:'', options:[...], answer: index}
+  // Tipo ORDENAR: {type:'order', correct:'', hint:''}
+  const Q = [
+    // 1-30: opción múltiple
+    {type:'mc', text:'I enjoy ___ dinner.', options:['to cook','cook','cooking','to cooking'], answer:2},
+    {type:'mc', text:'She decided ___ early.', options:['leaving','to leave','leave','to leaving'], answer:1},
+    {type:'mc', text:'They are interested in ___ French.', options:['learning','to learn','learn','to learning'], answer:0},
+    {type:'mc', text:'He finished ___ the book.', options:['to read','read','reading','to reading'], answer:2},
+    {type:'mc', text:'We plan ___ London this year.', options:['visiting','visit','to visit','to visiting'], answer:2},
+    {type:'mc', text:'She suggested ___ by bus.', options:['to go','go','going','to going'], answer:2},
+    {type:'mc', text:'I want ___ a teacher.', options:['be','being','to be','to being'], answer:2},
+    {type:'mc', text:'He is good at ___.', options:['to draw','draw','drawing','to drawing'], answer:2},
+    {type:'mc', text:'It’s important ___ well.', options:['sleep','sleeping','to sleeping','to sleep'], answer:3},
+    {type:'mc', text:'They went to the shop ___ milk.', options:['for buy','buying','to buy','to buying'], answer:2},
+    {type:'mc', text:'He refused ___ the question.', options:['answer','answering','to answering','to answer'], answer:3},
+    {type:'mc', text:'She kept ___ during the movie.', options:['to talk','talk','talking','to talking'], answer:2},
+    {type:'mc', text:'I look forward to ___ you.', options:['to meet','meet','to meeting','meeting'], answer:3},
+    {type:'mc', text:'He gave up ___.', options:['to smoke','smoke','smoking','to smoking'], answer:2},
+    {type:'mc', text:'It’s no use ___.', options:['to cry','crying','cry','to crying'], answer:1},
+    {type:'mc', text:'We can’t help ___ at the joke.', options:['to laugh','laughing','laugh','to laughing'], answer:1},
+    {type:'mc', text:'She had trouble ___ the text.', options:['to understand','understand','understanding','to understanding'], answer:2},
+    {type:'mc', text:'He agreed ___ us.', options:['help','helping','to helping','to help'], answer:3},
+    {type:'mc', text:'They hope ___ the game.', options:['win','winning','to winning','to win'], answer:3},
+    {type:'mc', text:'She is ready ___ now.', options:['starting','to start','start','to starting'], answer:1},
+    {type:'mc', text:'It’s easy ___ this song.', options:['learning','learn','to learn','to learning'], answer:2},
+    {type:'mc', text:'He needs ___ a job.', options:['finding','find','to find','to finding'], answer:2},
+    {type:'mc', text:'They talked about ___ to Canada.', options:['to move','move','moving','to moving'], answer:2},
+    {type:'mc', text:'She insisted on ___ the bill.', options:['to pay','pay','paying','to paying'], answer:2},
+    {type:'mc', text:'I don’t know what ___.', options:['do','doing','to doing','to do'], answer:3},
+    {type:'mc', text:'Can you tell me how ___ this phone?', options:['use','using','to use','to using'], answer:2},
+    {type:'mc', text:'She decided against ___ the dress.', options:['to buy','buy','buying','to buying'], answer:2},
+    {type:'mc', text:'He managed ___ on time.', options:['finish','finishing','to finishing','to finish'], answer:3},
+    {type:'mc', text:'They are tired of ___.', options:['wait','to wait','to waiting','waiting'], answer:3},
+    {type:'mc', text:'This is a good way ___ new words.', options:['learning','learn','to learn','to learning'], answer:2},
+
+    // 31-50: organizar
+    {type:'order', correct:'I enjoy reading at night.'},
+    {type:'order', correct:'We want to visit the museum.'},
+    {type:'order', correct:'He left without saying goodbye.'},
+    {type:'order', correct:'It is easy to use this tool.'},
+    {type:'order', correct:'I look forward to meeting you.'},
+    {type:'order', correct:'She suggested going home early.'},
+    {type:'order', correct:'They plan to travel in July.'},
+    {type:'order', correct:'He kept talking during the class.'},
+    {type:'order', correct:'It is important to drink water.'},
+    {type:'order', correct:'I do not know what to do.'},
+    {type:'order', correct:'She is good at drawing.'},
+    {type:'order', correct:'He refused to pay the ticket.'},
+    {type:'order', correct:'You can improve by practicing every day.'},
+    {type:'order', correct:'I have a chance to talk today.'},
+    {type:'order', correct:'They ended up buying a new phone.'},
+    {type:'order', correct:'We are tired of waiting.'},
+    {type:'order', correct:'It was a good decision to leave early.'},
+    {type:'order', correct:'Learning English is fun.'},
+    {type:'order', correct:'The teacher is ready to start class.'},
+    {type:'order', correct:'He went to the store to buy bread.'}
+  ];
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a }
+  async function requestFS(){
+    try{ const el = document.documentElement; if(el.requestFullscreen) await el.requestFullscreen(); }catch{ /* ignore */ }
+  }
+  function newSession(){ SET = shuffle(Q.slice()).slice(0,25); TOTAL = SET.length; totalSpan.textContent = TOTAL; }
+
+  btnStart.addEventListener('click', async ()=>{
+    await requestFS();
+    start.style.display='none';
+    document.querySelector('.sheet').classList.remove('show');
+    main.style.display='block';
+    idx = 0; score = 0; scoreEl.textContent = score; secEvents = 0; secEventsEl.textContent = secEvents;
+    correctCount = 0; incorrectCount = 0; correctEl.textContent = correctCount; incorrectEl.textContent = incorrectCount;
+    newSession();
+    render(); startTimer();
+  });
+
+  function render(){
+    lock = false; btnNext.disabled = true; cheats.textContent='';
+    progressText.textContent = `${idx+1} / ${TOTAL}`;
+    bar.style.width = `${((idx)/TOTAL)*100}%`;
+    const q = SET[idx]; current = q;
+    if(q.type==='mc'){
+      qtype.textContent = 'Opción múltiple'; btnCheck.style.display='none';
+      mc.style.display='grid'; order.style.display='none';
+      qtext.textContent = q.text;
+      mc.innerHTML = '';
+      const opts = q.options.map((t,i)=>({t,i}));
+      shuffle(opts);
+      opts.forEach(obj=>{
+        const b = document.createElement('button'); b.className='option-btn'; b.textContent = obj.t; b.onclick = ()=>selMC(obj.i, b, opts);
+        mc.appendChild(b);
+      });
+    } else {
+      qtype.textContent = 'Organizar la oración'; btnCheck.style.display='inline-block'; btnCheck.disabled = true; btnNext.disabled = true; drop.classList.remove('correct','wrong');
+      mc.style.display='none'; order.style.display='block';
+      qtext.textContent = 'Ordena los bloques para formar la oración.';
+      drop.innerHTML=''; tokens.innerHTML='';
+      const raw = q.correct.replace(/[.]/g,'').split(' ');
+      const toks = shuffle(raw.slice());
+      toks.forEach(word=>{
+        const sp = document.createElement('button'); sp.className='token'; sp.textContent=word; sp.onclick = ()=>{
+          const clone = document.createElement('button'); clone.className='token'; clone.textContent=word; clone.onclick = ()=>{
+            drop.removeChild(clone); btnCheck.disabled = drop.children.length===0;
+          };
+          drop.appendChild(clone);
+          sp.disabled = true; btnCheck.disabled = false; // habilitar verificación
+        };
+        tokens.appendChild(sp);
+      });
+    }
+  }
+
+  function selMC(chosenIndex, btn, opts){ if(lock) return; lock = true; const correctIndex = current.answer; // índice en base original
+    // Encontrar botón correcto en UI
+    const buttons = [...mc.children];
+    // Mapear texto a índice original para determinar cuál es correcto
+    const map = new Map(); current.options.forEach((t,i)=>map.set(t,i));
+    buttons.forEach(b=>{
+      const origIdx = map.get(b.textContent);
+      if(origIdx===correctIndex){ b.classList.add('correct'); }
+    });
+    const chosenText = btn.textContent; const chosenOrig = map.get(chosenText);
+    if(chosenOrig===correctIndex){
+      score++; correctCount++;
+      scoreEl.textContent = score; correctEl.textContent = correctCount;
+    } else {
+      btn.classList.add('wrong');
+      incorrectCount++; incorrectEl.textContent = incorrectCount;
+    }
+    buttons.forEach(b2=>b2.disabled=true);
+    btnNext.disabled = false;
+  }
+
+  function checkOrder(){
+    if(lock) return;
+    const ans = [...drop.children].map(x=>x.textContent).join(' ') + '.';
+    const ok = ans === current.correct;
+    drop.classList.remove('correct','wrong');
+    if(ok){
+      drop.classList.add('correct');
+      cheats.textContent = '✅ Correcto';
+      score++; correctCount++;
+    } else {
+      drop.classList.add('wrong');
+      cheats.textContent = '❌ Incorrecto. Respuesta: ' + current.correct;
+      incorrectCount++;
+    }
+    scoreEl.textContent = score; correctEl.textContent = correctCount; incorrectEl.textContent = incorrectCount;
+    lock = true; btnNext.disabled = false;
+  }
+  btnCheck.addEventListener('click', checkOrder);
+
+  btnNext.addEventListener('click', ()=>{
+    if(current && current.type==='order' && !lock){ checkOrder(); return; }
+    // avanzar
+    idx++;
+    if(idx>=TOTAL){ finish(); } else { clearInterval(tInt); startTimer(); render(); }
+  });
+
+  btnReset.addEventListener('click', ()=>{
+    if(current.type==='order'){ render(); }
+  });
+
+  function finish(){
+    clearInterval(tInt);
+    bar.style.width='100%'; progressText.textContent = `${TOTAL} / ${TOTAL}`;
+    main.innerHTML = `<div class="title">Resultado final</div>
+      <div class="qtext">Puntaje: <b>${score}</b> / ${TOTAL} — ✔ Correctas: <b>${correctCount}</b> · ✖ Incorrectas: <b>${incorrectCount}</b></div>
+      <p class="hint">Eventos de seguridad registrados: <b>${secEvents}</b>. Recuerde que el modo seguro limita atajos y el cambio de ventana.</p>
+      <button class="btn" onclick="location.reload()">Reiniciar</button>`;
+  }
+
+  // ============
+  // Accesibilidad extra y robustez
+  // ============
+  // Evitar drag de elementos de UI
+  document.addEventListener('dragstart', e=>e.preventDefault());
+  // Evitar zoom vía ctrl +/-
+  window.addEventListener('wheel', e=>{ if(e.ctrlKey){ e.preventDefault(); } }, {passive:false});
+  // Protección extra en móvil largo-press
+  document.addEventListener('selectstart', e=>e.preventDefault());
+  // Evitar doble clic selección
+  document.addEventListener('mousedown', e=>{ if(e.detail>1) e.preventDefault(); });
+  </script>
+</body>
+</html>
